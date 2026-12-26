@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1b1f3b">
+<title>World of Ninja</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#1b1f3b;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,sans-serif}
+canvas{display:block;width:100vw;height:100vh;height:100dvh}
+.btn{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));width:74px;height:74px;border-radius:50%;background:#ffffff33;border:2px solid #fff8;color:#fff;font:bold 28px system-ui;display:flex;align-items:center;justify-content:center;touch-action:none}
+.btn.on{background:#ffffff77}
+#l{left:calc(16px + env(safe-area-inset-left))}
+#r{left:calc(106px + env(safe-area-inset-left))}
+#j{right:calc(16px + env(safe-area-inset-right))}
+#k{right:calc(106px + env(safe-area-inset-right));font-size:18px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="btn" id="l">◀</div><div class="btn" id="r">▶</div>
+<div class="btn" id="k">TRITT</div><div class="btn" id="j">▲</div>
+<script src="game.js"></script>
+</body>
+</html>
