@@ -20,7 +20,7 @@ const best = i => save.scores[i]?.[0]?.p;
 const belt = () => Math.min(3, save.done);
 
 /* ---------- Zustand ---------- */
-let state = 'menu', since = 0, t = 0;
+let state = 'title', since = 0, t = 0;
 let L, li = 0, p, lives, got, kills, lost, time, check, cam = 0, enemies, cookies, shots, pops, boss, result;
 function setState(s){
   state = s; since = t;
@@ -50,12 +50,12 @@ function respawn(){
   shots = [];
   cam = Math.max(0, Math.min(L.end - W, p.x - W*.38));
 }
-function start(i){
-  load(i); setState('play');
+function goFull(){
   const el = document.documentElement;
   if(coarse && el.requestFullscreen && !document.fullscreenElement)
     el.requestFullscreen().then(()=>screen.orientation.lock('landscape')).catch(()=>{});
 }
+function start(i){ load(i); setState('play'); goFull(); }
 
 /* ---------- Eingabe ---------- */
 const key = {l:false,r:false,j:false,k:false}, fingers = {};
@@ -93,7 +93,8 @@ addEventListener('keydown', e=>{
   if(n){ e.preventDefault(); press(n,true); }
   if(e.code==='Escape') state==='play' ? setState('pause') : state==='pause' && setState('play');
   if(e.code==='Enter'){
-    if(state==='menu') start(Math.min(save.done, LEVELS.length-1));
+    if(state==='title') setState('menu');
+    else if(state==='menu') start(Math.min(save.done, LEVELS.length-1));
     else if(state==='pause') setState('play');
     else if(state==='over') start(li);
     else if(state==='result') setState('menu');
@@ -292,7 +293,7 @@ function world(){
   for(const e of enemies){ const a = e.x-cam; if(!e.gone && a>-50 && a<W+50) enemyArt(e, a, t, L.theme); }
   if(boss.y < H+120) bossArt(boss, boss.x-cam, t);
   for(const s of shots) shotArt(s, s.x-cam, L.theme);
-  if(state!=='menu') peter(p, cam, t, belt());
+  peter(p, cam, t, belt());
   for(const q of pops) text(q.s, q.x-cam, q.y, 15, q.col);
   g.restore();
   if(L.theme==='tokyo') petals(cam, t);
@@ -307,30 +308,6 @@ function hud(){
   } else if(boss.dead) text('Ab zur Flagge! ▶', W/2, 30, 16, '#ffd23f');
   else text(clock(time), W/2, 24, 14);
   if(state==='play') button('II', W-52, 8, 40, 36, ()=>setState('pause'));
-}
-function menu(){
-  R(0,0,W,H,'#000a');
-  text('WORLD OF NINJA', W/2, 62, 36, '#ffd23f');
-  const cw = 140, x0 = W/2 - cw*1.5 - 14;
-  LEVELS.forEach((lv,i)=>{
-    const a = x0 + i*(cw+14), open = i<=save.done;
-    g.fillStyle = ['#7a4a78','#2a1b4d','#b98445'][i]; g.globalAlpha = open?1:.4;
-    g.beginPath(); g.roundRect(a,92,cw,130,14); g.fill(); g.globalAlpha = 1;
-    g.lineWidth = 3; g.strokeStyle = i===Math.min(save.done,2) ? '#ffd23f' : '#fff6'; g.stroke();
-    text(`Level ${i+1}`, a+cw/2, 118, 13); text(lv.name, a+cw/2, 146, 21);
-    if(!open){ text('🔒', a+cw/2, 192, 30); return; }
-    text(best(i)===undefined ? 'Noch kein Rekord' : 'Rekord', a+cw/2, 180, 12, '#eee');
-    if(best(i)!==undefined) text(`★ ${best(i)}`, a+cw/2, 204, 20, '#ffd23f');
-    spots.push({x:a, y:92, w:cw, h:130, fn:()=>start(i)});
-  });
-  const sum = LEVELS.reduce((s,_,i)=>s+(best(i)||0), 0);
-  text(`Gesamtpunkte: ${sum}`, W/2, 254, 18);
-  text(`Peters Gürtel: ${BELTS[belt()][0]}`, W/2, 284, 16, BELTS[belt()][1]);
-  text(['Schaffe Level 1 für den Gelbgurt mit Sprungkick.',
-        'Sprungkick: in der Luft TRITT. Nächster Gurt: Doppelsprung.',
-        'Sprungkick und Doppelsprung (▲ zweimal) sind frei.',
-        'Alle Level geschafft. Jetzt jagst du Rekorde!'][belt()], W/2, 308, 13, '#ddd');
-  text('Level antippen', W/2, 340, 13, '#aaa');
 }
 function resultScreen(){
   R(0,0,W,H,'#000c');
@@ -361,9 +338,10 @@ function draw(){
   spots = [];
   g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height);
   g.setTransform(scale,0,0,scale,0,offY);
-  background(L.theme, cam, t);
-  world();
-  if(state==='menu') menu();
+  const front = state==='title' || state==='menu';
+  if(!front){ background(L.theme, cam, t); world(); }
+  if(state==='title') titleScreen();
+  else if(state==='menu') selectScreen();
   else if(state==='result') resultScreen();
   else {
     hud();
