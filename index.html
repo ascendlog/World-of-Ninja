@@ -10,7 +10,8 @@
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#1b1f3b;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,sans-serif}
 canvas{display:block;width:100vw;height:100vh;height:100dvh}
-.btn{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));width:74px;height:74px;border-radius:50%;background:#ffffff33;border:2px solid #fff8;color:#fff;font:bold 28px system-ui;display:flex;align-items:center;justify-content:center;touch-action:none}
+.btn{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));width:74px;height:74px;border-radius:50%;background:#ffffff33;border:2px solid #fff8;color:#fff;font:bold 28px system-ui;display:none;align-items:center;justify-content:center;touch-action:none}
+.playing .btn{display:flex}
 .btn.on{background:#ffffff77}
 #l{left:calc(16px + env(safe-area-inset-left))}
 #r{left:calc(106px + env(safe-area-inset-left))}
@@ -22,6 +23,8 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh}
 <canvas id="c"></canvas>
 <div class="btn" id="l">◀</div><div class="btn" id="r">▶</div>
 <div class="btn" id="k">TRITT</div><div class="btn" id="j">▲</div>
-<script src="game.js"></script>
+<script src="levels.js"></script>
+<script src="art.js"></script>
+<script src="main.js"></script>
 </body>
 </html>

@@ -1,5 +1,14 @@
 # World of Ninja
 
-Jump-’n’-Run im Browser. Level 1: Peter in New York.
+Jump-’n’-Run im Browser mit Peter, dem Karatemeister.
 
-Steuerung: ◀ ▶ laufen, ▲ springen, TRITT. Am PC: Pfeiltasten und X.
+**Welten:** New York, Tokio, Ägypten, jede mit eigenem Boss.
+
+**Steuerung:** ◀ ▶ laufen, ▲ springen, TRITT. Am PC: Pfeiltasten, X, Escape.
+
+**Gürtel:** Gelb bringt den Sprungkick, Orange den Doppelsprung.
+
+**Punkte:** Keks +100, Gegner +200, Boss +2000, Zeitbonus, +1000 für alle Kekse, +1000 ohne Lebensverlust.
+Abzüge: Leben verloren −500, liegen gelassener Keks −50.
+
+**Neue Level:** in `levels.js` eintragen.
