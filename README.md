@@ -2,6 +2,8 @@
 
 Jump-’n’-Run im Browser mit Peter, dem Karatemeister.
 
+**Ton:** eigene 8-Bit-Musik und Effekte (`sound.js`), abschaltbar auf der Startseite und im Pausenmenü (Taste M).
+
 **Welten:** New York, Tokio, Ägypten, jede mit eigenem Boss.
 
 **Steuerung:** ◀ ▶ laufen, ▲ springen, TRITT. Am PC: Pfeiltasten, X, Escape.

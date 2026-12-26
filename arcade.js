@@ -89,6 +89,10 @@ function attract(){   // erst jagen die Bücher Peter, dann jagt Peter die Büch
   if(c<.5){ runner(run-60, 1); for(let n=0;n<3;n++) chaser(run-160-n*60, n); }
   else { for(let n=0;n<3;n++) chaser(W+60+n*60-run, n); runner(W+270-run, -1, blink(3)); }
 }
+function soundSwitch(){
+  pix(save.mute ? 'TON: AUS' : 'TON: AN', W-22, 340, 1.5, save.mute ? '#999' : '#4dff88', 'right');
+  spots.push({x:W-110, y:316, w:110, h:44, fn:toggleSound});
+}
 function titleScreen(){
   space(); neonGrid();
   const list = LEVELS.flatMap((_,i)=>(save.scores[i]||[]).map(s=>({p:s.p, i}))).sort((a,b)=>b.p-a.p).slice(0,5);
@@ -96,7 +100,7 @@ function titleScreen(){
   if(blink(2)) pix('DRÜCK START', W/2, 216, 3, '#fff');
   attract();
   pix('© 2026 WORLD OF NINJA', W/2, 340, 1.5, '#6ff');
-  crt(); scoreHeader();
+  crt(); scoreHeader(); soundSwitch();
   spots.push({x:0, y:0, w:W, h:H, fn:()=>{ goFull(); setState('menu'); }});
 }
 function selectScreen(){
@@ -122,5 +126,5 @@ function selectScreen(){
        'DOPPELSPRUNG: ZWEIMAL ▲', 'ALLE STAGES GESCHAFFT! JAG DEN REKORD!'][belt()], W/2, 300, 1.5, '#ddd');
   pix('◀ ZURÜCK', W/2, 328, 2, '#ff3b3b');
   spots.push({x:W/2-70, y:318, w:140, h:36, fn:()=>setState('title')});
-  crt();
+  crt(); soundSwitch();
 }

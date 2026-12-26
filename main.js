@@ -16,6 +16,8 @@ addEventListener('resize', resize); resize();
 let save = {done:0, scores:[[],[],[]]};
 try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && Array.isArray(s.scores)) save = s; }catch(e){}
 function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(save)); }catch(e){} }
+Snd.setMuted(!!save.mute);
+function toggleSound(){ save.mute = !save.mute; Snd.setMuted(save.mute); persist(); }
 const best = i => save.scores[i]?.[0]?.p;
 const belt = () => Math.min(3, save.done);
 
@@ -63,7 +65,7 @@ function press(n,v){
   if(v && !key[n] && state==='play'){
     if(n==='j') p.buffer = .12;
     if(n==='k' && p.kick<=-.12){
-      p.kick = .25;
+      p.kick = .25; Snd.fx('kick');
       if(!p.ground && p.dashReady && belt()>=1){ p.dash = .22; p.dashReady = false; }   // Sprungkick (Gelbgurt)
     }
   }
@@ -85,12 +87,13 @@ cv.addEventListener('pointerup', e=>{
   downId = null;
   const a = e.clientX*dpr/scale, b = (e.clientY*dpr - offY)/scale;
   const s = spots.find(s=>a>=s.x && a<=s.x+s.w && b>=s.y && b<=s.y+s.h);
-  if(s) s.fn();
+  if(s){ s.fn(); Snd.fx('select'); }
 });
 const MAP = {ArrowLeft:'l',ArrowRight:'r',ArrowUp:'j',Space:'j',KeyX:'k',KeyK:'k'};
 addEventListener('keydown', e=>{
   const n = MAP[e.code];
   if(n){ e.preventDefault(); press(n,true); }
+  if(e.code==='KeyM') toggleSound();
   if(e.code==='Escape') state==='play' ? setState('pause') : state==='pause' && setState('play');
   if(e.code==='Enter'){
     if(state==='title') setState('menu');
@@ -109,7 +112,7 @@ document.addEventListener('visibilitychange', ()=>{ if(document.hidden && state=
 const hit = (a,b,c,d,e,f,gg,h)=> a<e+gg && a+c>e && b<f+h && b+d>f;
 function pop(x,y,s,col='#fff'){ pops.push({x,y,s,col,life:1}); }
 function hurt(){
-  lives--; lost++;
+  lives--; lost++; Snd.fx('hurt');
   if(lives<=0){ setState('over'); return; }
   respawn();
   if(!boss.dead) boss = newBoss();
@@ -117,11 +120,11 @@ function hurt(){
 }
 function attack(){ return p.face>0 ? [p.x+4, p.y+4, p.w+28, p.h-4] : [p.x-30, p.y+4, p.w+26, p.h-4]; }
 function damage(e){
-  e.hp--; e.hurt = .4;
+  e.hp--; e.hurt = .4; Snd.fx('hit');
   if(e.hp<=0){ e.dead = p.face; e.vy = -300; kills++; pop(e.x, e.y-20, `+${PTS.enemy}`, '#8f8'); }
 }
 function steal(e){
-  const n = Math.min(3, got); got -= n; e.flee = true; e.loot = n>0;
+  const n = Math.min(3, got); got -= n; e.flee = true; e.loot = n>0; Snd.fx('steal');
   pop(e.x, e.y-20, n ? `${n} Kekse geklaut!` : 'Gurr!', '#ff6b6b');
 }
 function updateEnemies(dt){
@@ -169,7 +172,7 @@ function updateBoss(dt){
     b.y = ease(b.y, 130, 3);
     b.shotClock += dt; b.warn = b.shotClock > 1.05;
     if(b.shotClock > 1.45){
-      b.shotClock = 0;
+      b.shotClock = 0; Snd.fx('shot');
       const dx = p.x+12 - b.x, dy = p.y+22 - b.y, d = Math.hypot(dx,dy) || 1;
       shots.push({x:b.x, y:b.y, vx:dx/d*b.shot, vy:dy/d*b.shot, letter:'ABCKQXZ'[Math.floor(Math.random()*7)], life:4});
     }
@@ -189,7 +192,7 @@ function updateBoss(dt){
   const box = [b.x-32, b.y-26, 64, 52];
   const stomp = p.vy>80 && p.y+p.h-box[1] < 20 && hit(p.x,p.y,p.w,p.h, ...box);
   if(b.inv<=0 && (stomp || (p.kick>0 && hit(...attack(), ...box)))){
-    b.hp--; b.inv = .9; b.mode = 'rise'; b.clock = 0;
+    b.hp--; b.inv = .9; b.mode = 'rise'; b.clock = 0; Snd.fx(b.hp>0 ? 'bossHit' : 'bossDown');
     if(stomp){ p.vy = -430; p.dashReady = true; p.air = true; }
     if(b.hp<=0){ b.dead = true; b.vy = -250; shots = []; pop(b.x, b.y-30, `+${PTS.boss}`, '#ffd23f'); pop(b.x, b.y, 'K. O.!', '#ffd23f'); }
     else pop(b.x, b.y-40, 'Treffer!', '#ffd23f');
@@ -212,8 +215,8 @@ function update(dt){
   if(p.vx) p.face = Math.sign(p.vx);
   if(p.dash>0) p.vx = p.face*340;
   if(p.buffer>0){
-    if(p.coyote>0){ p.vy = JUMP; p.buffer = 0; p.coyote = 0; p.ground = false; }
-    else if(p.air && belt()>=2){ p.vy = JUMP*.85; p.buffer = 0; p.air = false; }   // Doppelsprung (Orangegurt)
+    if(p.coyote>0){ Snd.fx('jump'); p.vy = JUMP; p.buffer = 0; p.coyote = 0; p.ground = false; }
+    else if(p.air && belt()>=2){ Snd.fx('jump2'); p.vy = JUMP*.85; p.buffer = 0; p.air = false; }   // Doppelsprung (Orangegurt)
   }
   p.vy = p.dash>0 ? 0 : Math.min(p.vy + GRAV*dt, 800);
 
@@ -231,11 +234,11 @@ function update(dt){
   for(const m of L.movers)
     if(lands(m.x,m.w,m.y)){ p.y = m.y - p.h; p.vy = 0; p.ground = true; p.on = m; }
   for(const [ax,aw,ay] of L.awnings)
-    if(p.vy>0 && lands(ax,aw,ay)){ p.y = ay-p.h; p.vy = -720; p.air = true; p.dashReady = true; }
+    if(p.vy>0 && lands(ax,aw,ay)){ Snd.fx('boing'); p.y = ay-p.h; p.vy = -720; p.air = true; p.dashReady = true; }
   if(p.y>H+40){ hurt(); return; }
 
   for(const c of cookies)
-    if(c.on && hit(p.x,p.y,p.w,p.h, c.x-10,c.y-10,20,20)){ c.on = false; got++; pop(c.x, c.y-8, `+${PTS.cookie}`, '#ffd23f'); }
+    if(c.on && hit(p.x,p.y,p.w,p.h, c.x-10,c.y-10,20,20)){ c.on = false; got++; Snd.fx('cookie'); pop(c.x, c.y-8, `+${PTS.cookie}`, '#ffd23f'); }
   if(updateEnemies(dt)) return;
   for(const v of L.vents)
     if(ventPhase(v)<1.1 && p.inv<=0 && hit(p.x,p.y,p.w,p.h, v[0]-6, v[1]-100, 12, 100)){ hurt(); return; }
@@ -243,7 +246,7 @@ function update(dt){
   for(const s of shots){
     s.x += s.vx*dt; s.y += s.vy*dt; s.life -= dt;
     if(s.y > L.arena[2]) s.life = 0;
-    if(s.life>0 && p.kick>0 && hit(...attack(), s.x-8,s.y-8,16,16)) s.life = 0;
+    if(s.life>0 && p.kick>0 && hit(...attack(), s.x-8,s.y-8,16,16)){ s.life = 0; Snd.fx('hit'); }
     else if(s.life>0 && p.inv<=0 && hit(p.x,p.y,p.w,p.h, s.x-7,s.y-7,14,14)){ hurt(); return; }
   }
   shots = shots.filter(s=>s.life>0);
@@ -349,6 +352,7 @@ function draw(){
       spots = []; R(0,0,W,H,'#0009'); text('Pause', W/2, 120, 36);
       button('Weiter', W/2-90, 160, 180, 46, ()=>setState('play'), true);
       button('Menü', W/2-90, 222, 180, 46, ()=>setState('menu'));
+      button(save.mute ? 'Ton: aus' : 'Ton: an', W/2-90, 284, 180, 46, toggleSound);
     }
     if(state==='over'){
       spots = []; R(0,0,W,H,'#000b'); text('K. O.', W/2, 110, 48, '#ff6b6b');
@@ -362,10 +366,16 @@ function draw(){
   if(portrait()){ g.setTransform(scale,0,0,scale,0,0); text('Bitte Handy quer halten ↻', W/2, 26, 22, '#ffd23f'); }
 }
 const portrait = () => coarse && innerHeight > innerWidth;
+function soundTrack(){
+  if(state==='title' || state==='menu') return 'menu';
+  if(state==='play') return boss.mode!=='wait' && !boss.dead ? 'boss' : L.theme;
+  return state==='result' ? 'win' : state==='over' ? 'over' : null;
+}
 let lastMs = 0;
 function loop(ms){
   const dt = Math.min(.033, (ms - lastMs)/1000 || 0); lastMs = ms;
   if(!portrait()) update(dt);
+  Snd.music(soundTrack(), state==='pause' || portrait());
   draw(); requestAnimationFrame(loop);
 }
 load(0);
