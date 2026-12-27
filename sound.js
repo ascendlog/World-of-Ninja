@@ -7,6 +7,9 @@ const Snd = (()=>{
   const nyA='A2 . A2 A3 . A2 G2 G#2', nyF='F2 . F2 F3 . F2 E2 F2', nyG='G2 . G2 G3 . G2 F#2 G#2';
   const jpA='A2 . E3 . A2 . E3 A2', jpF='F2 . C3 . F2 . C3 F2', jpE='E2 . B2 . E2 . B2 E2';
   const egE='E2 . B2 E3 . E2 B2 .', egF='F2 . C3 F3 . F2 C3 .', egA='A2 . E3 A3 . A2 E3 .';
+  const jgD='D2 . D3 D2 . A2 C3 .', jgF='F2 . F3 F2 . C3 D3 .', jgG='G2 . G3 G2 . D3 F3 .';
+  const icE='E2 . . B2 E3 . B2 .', icA='A2 . . E3 A3 . E3 .', icF='F#2 . . C#3 F#3 . C#3 .', icB='B2 . . F#3 B3 . F#3 .';
+  const voC='C2 C2 C3 C2 C2 C3 C2 A#2', voE='D#2 D#2 D#3 D#2 D#2 D#3 D#2 D2', voG='G2 G2 G3 G2 G2 G3 F2 G2', voF='F2 F2 F3 F2 F2 F3 F2 D#2';
   const SONGS = {
     menu:{bpm:132, drums:'k h s h k h s h',
       lead:`E5 G5 C6 - G5 . E5 G5 | D5 G5 B5 - G5 . D5 G5 | C5 E5 A5 - B5 A5 G5 E5 | F5 - A5 - C6 B5 A5 G5 |
@@ -27,6 +30,18 @@ const Snd = (()=>{
     boss:{bpm:168, drums:'k h s h k k s h',
       lead:`D5 . D5 F5 D5 . G#5 G5 | D5 . D5 F5 D5 . C5 C#5 | D#5 . D#5 G5 D#5 . A5 G#5 | D5 F5 G#5 B5 D6 - C#6 -`,
       bass:[bar('D2 D3 D2 D3 D2 D3 D2 D3',2),'D#2 D#3 D#2 D#3 D#2 D#3 D#2 D#3','D2 D3 F2 F3 G#2 G#3 A2 A3'].join(' | ')},
+    jungle:{bpm:132, drums:'k h k s . k s h',
+      lead:`D5 . F5 G5 A5 . G5 F5 | D5 . D5 C5 D5 - . . | F5 . G5 A5 C6 . A5 G5 | A5 - G5 F5 D5 - . . |
+            A5 A5 . C6 D6 . C6 A5 | G5 G5 . A5 G5 F5 D5 . | F5 G5 A5 G5 F5 D5 C5 F5 | D5 - . A4 D5 - - .`,
+      bass:[jgD,jgD,jgF,jgD,jgD,jgG,jgF,jgD].join(' | ')},
+    ice:{bpm:112, drums:'k . h . s . h .',
+      lead:`E6 . B5 . G#5 . B5 . | C#6 - - . A5 - E5 . | F#5 . A5 . C#6 . E6 . | D#6 - - - B5 - . . |
+            E6 . D#6 C#6 B5 . G#5 . | A5 . C#6 . E6 - C#6 . | B5 . A5 G#5 F#5 . D#5 . | E5 - - - - - . .`,
+      bass:[icE,icA,icF,icB,icE,icA,icB,icE].join(' | ')},
+    volcano:{bpm:152, drums:'k k s h k k s s',
+      lead:`C5 C5 D#5 C5 G5 - F#5 G5 | C5 C5 D#5 C5 G#5 - G5 F5 | D#5 D#5 G5 D#5 A#5 - G#5 G5 | F5 - G5 - B5 - D6 - |
+            C6 - G5 D#5 C6 - G5 D#5 | G#5 - F5 C5 G#5 - F5 C5 | G5 G#5 G5 F5 D#5 D5 D#5 F5 | G5 - - - B4 D5 G5 -`,
+      bass:[voC,voC,voE,voG,voC,voF,voE,voG].join(' | ')},
     win:{bpm:150, once:true, drums:'.', lead:'C5 E5 G5 C6 . G5 C6 - - E6 - - - -', bass:'C3 - . . G2 . C3 - - - - - - -'},
     over:{bpm:100, once:true, drums:'.', lead:'E5 - D#5 - D5 - C#5 - - - - -', bass:'A2 - - - G#2 - G2 - - - - -'}
   };
@@ -105,6 +120,7 @@ const Snd = (()=>{
     steal:[['pulse',800,0,.1,.22,500],['pulse',650,.1,.1,.22,400],['pulse',500,.2,.16,.22,250]],
     bossHit:[['pulse',180,0,.22,.4,55]], shot:[['pulse',900,0,.09,.14,450]],
     bossDown:[523,659,784,1047,784,1047,1319].map((f,i)=>['pulse',f,.2+i*.08,.11,.24]),
+    crumble:[['sawtooth',130,0,.22,.2,45]],
     boing:[['sine',200,0,.09,.4,620],['sine',620,.09,.14,.3,300]],
     select:[['pulse',1047,0,.05,.18],['pulse',1568,.05,.1,.18]]
   };
@@ -112,6 +128,7 @@ const Snd = (()=>{
     if(!ctx || muted || ctx.state!=='running') return;
     const t = ctx.currentTime;
     for(const [type,f,at,dur,vol,to] of FX[k]) tone(fxBus,type,f,t+at,dur,vol,to);
+    if(k==='crumble') hiss(fxBus,t,.3,.25,'lowpass',600);
     if(k==='kick') hiss(fxBus,t,.07,.2,'bandpass',1200);
     if(k==='bossHit') hiss(fxBus,t,.18,.35,'lowpass',900);
     if(k==='bossDown') hiss(fxBus,t,.5,.4,'lowpass',700);

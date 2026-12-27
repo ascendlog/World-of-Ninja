@@ -58,7 +58,7 @@ function scoreHeader(){
   const bests = LEVELS.map((_,i)=>best(i)||0);
   pix('1UP', 30, 10, 2, '#ff3b3b', 'left'); pix(six(bests.reduce((a,b)=>a+b,0)), 30, 30, 2, '#fff', 'left');
   pix('HIGH SCORE', W/2, 10, 2, '#ff3b3b'); pix(six(Math.max(...bests)), W/2, 30, 2, '#fff');
-  pix('GURT', W-30, 10, 2, '#ff3b3b', 'right'); pix(BELTS[belt()][0], W-30, 30, 2, BELTS[belt()][1], 'right');
+  pix('GURT', W-30, 10, 2, '#ff3b3b', 'right'); pix(BELTS[belt()][0], W-30, 30, 2, beltText(belt()), 'right');
 }
 function logo(){
   const y = 100 + Math.sin(t*2)*3;
@@ -108,22 +108,23 @@ function selectScreen(){
   pix('WÄHLE DEINE STAGE', W/2+2, 24, 3, '#8a1fa8'); pix('WÄHLE DEINE STAGE', W/2, 22, 3, '#3ff3ff');
   const cw = 140, x0 = W/2 - cw*1.5 - 14, next = Math.min(save.done, LEVELS.length-1);
   LEVELS.forEach((lv,i)=>{
-    const a = x0 + i*(cw+14), y = 58, m = a+cw/2, open = i<=save.done;
-    const col = open ? ['#ff2fd0','#3ff3ff','#ffe23b'][i] : '#555';
-    R(a,y,cw,206, i===next && blink(3) ? '#fff' : col); R(a+4,y+4,cw-8,198,'#0b0524');
-    for(const [cx,cy] of [[a,y],[a+cw-4,y],[a,y+202],[a+cw-4,y+202]]) R(cx,cy,4,4,'#05010f');
-    pix(`STAGE ${i+1}`, m, y+14, 2, col);
-    pix(lv.name, m, y+38, 2, '#fff');
-    if(!open){ pix('?', m, y+82, 7, '#555'); pix('GESPERRT', m, y+170, 2, '#888'); return; }
-    g.save(); g.translate(m, y+104); g.scale(.75,.75);
-    bossArt({type:lv.boss.type, y:0, inv:0, warn:false}, 0, t); g.restore();
-    pix('REKORD', m, y+158, 1.5, '#aaa');
-    pix(best(i)===undefined ? '------' : six(best(i)), m, y+176, 2, '#ffe23b');
-    spots.push({x:a, y, w:cw, h:206, fn:()=>start(i)});
+    const a = x0 + (i%3)*(cw+14), y = 52 + Math.floor(i/3)*110, m = a+cw/2, open = i<=save.done;
+    const col = open ? ['#ff2fd0','#3ff3ff','#ffe23b','#4dff88','#8fc8ff','#ff6a2a'][i] : '#555';
+    R(a,y,cw,100, i===next && blink(3) ? '#fff' : col); R(a+4,y+4,cw-8,92,'#0b0524');
+    for(const [cx,cy] of [[a,y],[a+cw-4,y],[a,y+96],[a+cw-4,y+96]]) R(cx,cy,4,4,'#05010f');
+    pix(`STAGE ${i+1}`, m, y+8, 1.5, col);
+    pix(lv.name, m, y+25, 2, '#fff');
+    if(!open){ pix('?', m, y+46, 4, '#555'); pix('GESPERRT', m, y+82, 1.5, '#888'); return; }
+    g.save(); g.translate(m, y+60); g.scale(.4,.4);
+    bossArt({type:lv.boss.type, y:0, inv:0, warn:false, icon:true}, 0, t); g.restore();
+    pix(best(i)===undefined ? '------' : six(best(i)), m, y+84, 1.5, '#ffe23b');
+    spots.push({x:a, y, w:cw, h:100, fn:()=>start(i)});
   });
-  pix(`GÜRTEL: ${BELTS[belt()][0]}`, W/2, 276, 2, BELTS[belt()][1]);
+  pix(`GÜRTEL: ${BELTS[belt()][0]}`, W/2, 276, 2, beltText(belt()));
   pix(['STAGE 1 SCHAFFEN: GELBGURT + SPRUNGKICK', 'SPRUNGKICK: IN DER LUFT TRITT',
-       'DOPPELSPRUNG: ZWEIMAL ▲', 'ALLE STAGES GESCHAFFT! JAG DEN REKORD!'][belt()], W/2, 300, 1.5, '#ddd');
+       'DOPPELSPRUNG: ZWEIMAL ▲', 'STAGE 4 SCHAFFEN: BLAUGURT + 6 LEBEN',
+       'STAGE 5 SCHAFFEN: BRAUNGURT + LANGER TRITT', 'STAGE 6 SCHAFFEN: SCHWARZGURT + KEKS-MAGNET',
+       'ALLE STAGES GESCHAFFT! JAG DEN REKORD!'][belt()], W/2, 300, 1.5, '#ddd');
   pix('◀ ZURÜCK', W/2, 328, 2, '#ff3b3b');
   spots.push({x:W/2-70, y:318, w:140, h:36, fn:()=>setState('title')});
   crt(); soundSwitch();

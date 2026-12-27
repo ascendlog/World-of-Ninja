@@ -13,17 +13,17 @@ function resize(){
 addEventListener('resize', resize); resize();
 
 /* ---------- Spielstand (bleibt auf dem Gerät) ---------- */
-let save = {done:0, scores:[[],[],[]]};
+let save = {done:0, scores:[[],[],[],[],[],[]]};
 try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && Array.isArray(s.scores)) save = s; }catch(e){}
 function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(save)); }catch(e){} }
 Snd.setMuted(!!save.mute);
 function toggleSound(){ save.mute = !save.mute; Snd.setMuted(save.mute); persist(); }
 const best = i => save.scores[i]?.[0]?.p;
-const belt = () => Math.min(3, save.done);
+const belt = () => Math.min(6, save.done);
 
 /* ---------- Zustand ---------- */
 let state = 'title', since = 0, t = 0;
-let L, li = 0, p, lives, got, kills, lost, time, check, cam = 0, enemies, cookies, shots, pops, boss, result;
+let L, li = 0, p, lives, got, kills, lost, time, check, cam = 0, crumbles, icicles, enemies, cookies, shots, pops, boss, result;
 function setState(s){
   state = s; since = t;
   document.body.classList.toggle('playing', s==='play');
@@ -34,13 +34,15 @@ function newBoss(){
 }
 function load(i){
   li = i; L = LEVELS[i];
-  lives = 5; got = kills = lost = time = check = 0;
+  lives = belt()>=4 ? 6 : 5; got = kills = lost = time = check = 0;
   cookies = L.cookies.map(c=>({x:c[0], y:c[1], on:true}));
   enemies = L.enemies.map((e,n)=>{
-    const size = {book:[26,20], pigeon:[24,18], lantern:[22,28], ninja:[22,40], scarab:[30,18], mummy:[22,44]}[e.type];
-    const walk = ['ninja','scarab','mummy'].includes(e.type);
-    const y = walk ? e.ground - size[1]/2 : e.ground - e.h;
-    return {...e, n, w:size[0], hh:size[1], walk, x:e.x, y, bx:e.x, by:y, ph:n*1.7, dir:n%2?1:-1, hp:e.type==='mummy'?2:1, hurt:0, dead:0, vy:0, flee:false, gone:false};
+    const size = {book:[26,20], pigeon:[24,18], lantern:[22,28], ninja:[22,40], scarab:[30,18], mummy:[22,44],
+      snake:[34,16], monkey:[24,34], fish:[20,22], ember:[20,22], bat:[26,18], penguin:[22,32], snowman:[26,40], golem:[28,40]}[e.type];
+    const walk = ['ninja','scarab','mummy','snake','penguin','golem'].includes(e.type);
+    const stand = ['monkey','snowman'].includes(e.type);
+    const y = walk || stand ? e.ground - size[1]/2 : e.ground - e.h;
+    return {...e, n, w:size[0], hh:size[1], walk, x:e.x, y, bx:e.x, by:y, ph:n*1.7, dir:n%2?1:-1, hp:e.type==='mummy'||e.type==='golem'?2:1, clock:1.2, hurt:0, dead:0, vy:0, flee:false, gone:false};
   });
   for(const m of L.movers) m.x = m.min;
   boss = newBoss(); pops = [];
@@ -50,6 +52,8 @@ function respawn(){
   const roof = L.roofs[check];
   p = {x:roof[0]+40, y:roof[2]-44, w:24, h:44, vx:0, vy:0, face:1, ground:true, on:null, air:true, dashReady:true, dash:0, kick:0, inv:1.5, coyote:0, buffer:0};
   shots = [];
+  crumbles = L.crumbles.map(c=>({...c, y0:c.y, state:'ok', t:0, vy:0}));
+  icicles = L.icicles.map(x=>({x, y:60, state:'hang', t:0, vy:0}));
   cam = Math.max(0, Math.min(L.end - W, p.x - W*.38));
 }
 function goFull(){
@@ -102,7 +106,7 @@ addEventListener('keydown', e=>{
     else if(state==='over') start(li);
     else if(state==='result') setState('menu');
   }
-  if(state==='menu' && /^Digit[123]$/.test(e.code)){ const i = +e.code.slice(5)-1; if(i<=save.done) start(i); }
+  if(state==='menu' && /^Digit[1-6]$/.test(e.code)){ const i = +e.code.slice(5)-1; if(i<=save.done) start(i); }
 });
 addEventListener('keyup', e=>{ const n = MAP[e.code]; if(n) press(n,false); });
 addEventListener('blur', releaseAll);
@@ -118,7 +122,18 @@ function hurt(){
   if(!boss.dead) boss = newBoss();
   pop(p.x+12, p.y-10, `${PTS.life}`, '#ff6b6b');
 }
-function attack(){ return p.face>0 ? [p.x+4, p.y+4, p.w+28, p.h-4] : [p.x-30, p.y+4, p.w+26, p.h-4]; }
+function attack(){
+  const r = belt()>=5 ? 18 : 0;   // Braungurt: längerer Tritt
+  return p.face>0 ? [p.x+4, p.y+4, p.w+28+r, p.h-4] : [p.x-30-r, p.y+4, p.w+26+r, p.h-4];
+}
+function throwAt(e){
+  Snd.fx('shot');
+  const x0 = e.x + e.dir*14;
+  if(e.type==='monkey'){   // Kokosnuss im Bogen
+    const y0 = e.y-16, T = .95, fall = 600;
+    shots.push({kind:'monkey', x:x0, y:y0, vx:(p.x+12-x0)/T, vy:(p.y+22-y0 - fall*T*T/2)/T, g:fall, life:3, floor:e.ground+10});
+  } else shots.push({kind:'snowman', x:x0, y:e.ground-22, vx:e.dir*150, vy:0, life:2.6, floor:e.ground});
+}
 function damage(e){
   e.hp--; e.hurt = .4; Snd.fx('hit');
   if(e.hp<=0){ e.dead = p.face; e.vy = -300; kills++; pop(e.x, e.y-20, `+${PTS.enemy}`, '#8f8'); }
@@ -134,14 +149,24 @@ function updateEnemies(dt){
     if(e.flee){ e.y -= 220*dt; e.x += e.dir*160*dt; if(e.y<-60) e.gone = true; continue; }
     e.hurt -= dt;
     if(e.walk){
-      e.x += e.dir * {ninja:70, scarab:110, mummy:35}[e.type] * dt;
+      e.x += e.dir * {ninja:70, scarab:110, mummy:35, snake:55, penguin:120, golem:30}[e.type] * dt;
       if(e.x > e.bx + e.range/2) e.dir = -1;
       if(e.x < e.bx - e.range/2) e.dir = 1;
+    } else if(e.type==='monkey' || e.type==='snowman'){
+      e.dir = p.x > e.x ? 1 : -1; e.clock += dt;
+      if(Math.abs(p.x-e.x)<330 && e.clock>2.4){ e.clock = 0; throwAt(e); }
+    } else if(e.type==='fish' || e.type==='ember'){   // springt aus der Lücke
+      const f = (time + e.ph) % 2.6;
+      e.hidden = f>1.4; e.warn = f>2.1; e.up = f<.7;
+      e.y = e.hidden ? H+LIFT+40 : H+LIFT+10 - Math.sin(Math.PI*f/1.4)*225;
+      if(e.hidden) continue;
     } else {
       const old = e.x;
       if(e.type==='pigeon'){
         e.x = e.bx + Math.sin(time*1.3 + e.ph)*e.range;
         e.y = e.by + Math.sin(time*2.6 + e.ph)*8 + Math.max(0, Math.sin(time*.9 + e.ph))**4*55;
+      } else if(e.type==='bat'){
+        e.x = e.bx + Math.sin(time*1.4 + e.ph)*65; e.y = e.by + Math.sin(time*3.4 + e.ph)*26;
       } else if(e.type==='lantern'){
         e.x = e.bx + Math.sin(time*.7 + e.ph)*25; e.y = e.by + Math.sin(time*2 + e.ph)*42;
       } else {
@@ -162,41 +187,50 @@ function updateEnemies(dt){
   }
 }
 function updateBoss(dt){
-  const b = boss, ax = L.arena[0], ground = L.arena[2];
+  const b = boss, ax = L.arena[0], ground = L.arena[2], floor = ground-31;
+  const runner = b.type==='yeti';   // der Yeti läuft und springt, die anderen fliegen
   if(b.dead){ b.vy += GRAV*.5*dt; b.y += b.vy*dt; return; }
-  if(b.mode==='wait'){ b.y = 120 + Math.sin(t*2)*8; if(p.x > ax+110){ b.mode = 'hover'; b.clock = 0; b.shotClock = 0; } return; }
+  if(b.mode==='wait'){
+    b.y = runner ? floor : 120 + Math.sin(t*2)*8;
+    if(p.x > ax+110){ b.mode = 'hover'; b.clock = 0; b.shotClock = 0; }
+    return;
+  }
   b.clock += dt; b.inv -= dt; b.warn = false;
   const ease = (v,to,k)=> v + (to-v)*Math.min(1,dt*k);
   if(b.mode==='hover'){
-    b.x = ease(b.x, ax + 400 + Math.sin(time*1.2)*220, 2);
-    b.y = ease(b.y, 130, 3);
+    b.x = ease(b.x, ax + 400 + Math.sin(time*(runner?.9:1.2))*220, runner?1.6:2);
+    b.y = runner ? floor : ease(b.y, 130, 3);
     b.shotClock += dt; b.warn = b.shotClock > 1.05;
-    if(b.shotClock > 1.45){
+    if(b.shotClock > (b.type==='dragon' ? 1.6 : 1.45)){
       b.shotClock = 0; Snd.fx('shot');
-      const dx = p.x+12 - b.x, dy = p.y+22 - b.y, d = Math.hypot(dx,dy) || 1;
-      shots.push({x:b.x, y:b.y, vx:dx/d*b.shot, vy:dy/d*b.shot, letter:'ABCKQXZ'[Math.floor(Math.random()*7)], life:4});
+      const angle = Math.atan2(p.y+22 - b.y, p.x+12 - b.x);
+      for(const off of b.type==='dragon' ? [-.3,0,.3] : [0])
+        shots.push({kind:b.type, x:b.x, y:b.y, vx:Math.cos(angle+off)*b.shot, vy:Math.sin(angle+off)*b.shot,
+          letter:'ABCKQXZ'[Math.floor(Math.random()*7)], life:4, floor:ground});
     }
     if(b.clock > 3.4){
-      b.mode = 'dive'; b.clock = 0;
+      b.mode = 'dive'; b.clock = 0; b.from = b.x;
       b.tx = Math.max(ax+50, Math.min(ax+L.arena[1]-60, p.x + (b.x>p.x ? 100 : -80)));
     }
   } else if(b.mode==='dive'){
-    b.x = ease(b.x, b.tx, 4); b.y = ease(b.y, ground-31, 4);
-    if(b.clock > .9){ b.mode = 'low'; b.clock = 0; b.y = ground-31; }
+    if(runner){ const f = Math.min(1, b.clock/.9); b.x = b.from + (b.tx-b.from)*f; b.y = floor - Math.sin(Math.PI*f)*150; }
+    else { b.x = ease(b.x, b.tx, 4); b.y = ease(b.y, floor, 4); }
+    if(b.clock > .9){ b.mode = 'low'; b.clock = 0; b.y = floor; }
   } else if(b.mode==='low'){
     if(b.clock > 1.8){ b.mode = 'rise'; b.clock = 0; }
   } else {
-    b.y = ease(b.y, 130, 3);
+    b.y = runner ? floor : ease(b.y, 130, 3);
     if(b.clock > .8){ b.mode = 'hover'; b.clock = 0; b.shotClock = 0; }
   }
   const box = [b.x-32, b.y-26, 64, 52];
   const stomp = p.vy>80 && p.y+p.h-box[1] < 20 && hit(p.x,p.y,p.w,p.h, ...box);
+  const dizzy = runner && b.mode==='low';   // benommener Yeti tut nicht weh
   if(b.inv<=0 && (stomp || (p.kick>0 && hit(...attack(), ...box)))){
     b.hp--; b.inv = .9; b.mode = 'rise'; b.clock = 0; Snd.fx(b.hp>0 ? 'bossHit' : 'bossDown');
     if(stomp){ p.vy = -430; p.dashReady = true; p.air = true; }
     if(b.hp<=0){ b.dead = true; b.vy = -250; shots = []; pop(b.x, b.y-30, `+${PTS.boss}`, '#ffd23f'); pop(b.x, b.y, 'K. O.!', '#ffd23f'); }
     else pop(b.x, b.y-40, 'Treffer!', '#ffd23f');
-  } else if(b.inv<=0 && p.inv<=0 && hit(p.x,p.y,p.w,p.h, ...box)){ hurt(); return true; }
+  } else if(!dizzy && b.inv<=0 && p.inv<=0 && hit(p.x,p.y,p.w,p.h, ...box)){ hurt(); return true; }
 }
 const ventPhase = v => (time + (v[0]%7)*.43) % 3;
 function update(dt){
@@ -211,8 +245,16 @@ function update(dt){
     m.x = m.min + (m.max-m.min)*(.5 - .5*Math.cos(time*.9 + m.ph));
     if(p.on===m) p.x += m.x - old;
   }
-  p.vx = ((key.r?1:0) - (key.l?1:0)) * SPEED;
-  if(p.vx) p.face = Math.sign(p.vx);
+  const dir = (key.r?1:0) - (key.l?1:0);
+  if(dir) p.face = dir;
+  if(L.slippery){   // Eis: anfahren und ausrutschen
+    p.vx += (dir*SPEED - p.vx) * Math.min(1, dt*(p.ground ? 4.5 : 9));
+    if(!dir && Math.abs(p.vx)<14) p.vx = 0;
+  } else p.vx = dir*SPEED;
+  for(const c of crumbles){
+    if(c.state==='shake'){ c.t += dt; if(c.t>.55){ c.state = 'fall'; c.t = 0; Snd.fx('crumble'); } }
+    else if(c.state==='fall'){ c.t += dt; c.vy += GRAV*.5*dt; c.y += c.vy*dt; if(c.t>2.8){ c.state = 'ok'; c.y = c.y0; c.vy = 0; c.t = 0; } }
+  }
   if(p.dash>0) p.vx = p.face*340;
   if(p.buffer>0){
     if(p.coyote>0){ Snd.fx('jump'); p.vy = JUMP; p.buffer = 0; p.coyote = 0; p.ground = false; }
@@ -233,19 +275,35 @@ function update(dt){
   });
   for(const m of L.movers)
     if(lands(m.x,m.w,m.y)){ p.y = m.y - p.h; p.vy = 0; p.ground = true; p.on = m; }
+  for(const c of crumbles)
+    if(c.state!=='fall' && lands(c.x,c.w,c.y)){ p.y = c.y - p.h; p.vy = 0; p.ground = true; if(c.state==='ok'){ c.state = 'shake'; c.t = 0; } }
   for(const [ax,aw,ay] of L.awnings)
     if(p.vy>0 && lands(ax,aw,ay)){ Snd.fx('boing'); p.y = ay-p.h; p.vy = -720; p.air = true; p.dashReady = true; }
   if(p.y>H+40){ hurt(); return; }
 
+  if(belt()>=6) for(const c of cookies){   // Schwarzgurt: Keks-Magnet
+    const dx = p.x+12-c.x, dy = p.y+22-c.y, d = Math.hypot(dx,dy);
+    if(c.on && d>1 && d<85){ c.x += dx/d*320*dt; c.y += dy/d*320*dt; }
+  }
   for(const c of cookies)
     if(c.on && hit(p.x,p.y,p.w,p.h, c.x-10,c.y-10,20,20)){ c.on = false; got++; Snd.fx('cookie'); pop(c.x, c.y-8, `+${PTS.cookie}`, '#ffd23f'); }
   if(updateEnemies(dt)) return;
   for(const v of L.vents)
     if(ventPhase(v)<1.1 && p.inv<=0 && hit(p.x,p.y,p.w,p.h, v[0]-6, v[1]-100, 12, 100)){ hurt(); return; }
+  for(const c of icicles){
+    if(c.state==='hang'){ if(Math.abs(p.x+12-c.x)<90){ c.state = 'shake'; c.t = 0; } }
+    else if(c.state==='shake'){ c.t += dt; if(c.t>.3){ c.state = 'fall'; c.t = 0; Snd.fx('shot'); } }
+    else {
+      c.vy += 1500*dt; c.y += c.vy*dt;
+      if(c.y > H+LIFT){ c.t += dt; if(c.t>2.5){ c.state = 'hang'; c.y = 60; c.vy = 0; c.t = 0; } }
+      else if(p.inv<=0 && hit(p.x,p.y,p.w,p.h, c.x-6,c.y,12,32)){ hurt(); return; }
+    }
+  }
   if(updateBoss(dt)) return;
   for(const s of shots){
+    if(s.g) s.vy += s.g*dt;
     s.x += s.vx*dt; s.y += s.vy*dt; s.life -= dt;
-    if(s.y > L.arena[2]) s.life = 0;
+    if(s.y > s.floor) s.life = 0;
     if(s.life>0 && p.kick>0 && hit(...attack(), s.x-8,s.y-8,16,16)){ s.life = 0; Snd.fx('hit'); }
     else if(s.life>0 && p.inv<=0 && hit(p.x,p.y,p.w,p.h, s.x-7,s.y-7,14,14)){ hurt(); return; }
   }
@@ -289,17 +347,21 @@ function button(label, x, y, w, h, fn, main){
 }
 function world(){
   g.save(); g.translate(0,-LIFT);
+  liquid(L.theme, cam, t);
   platforms(L, cam, t);
+  for(const c of crumbles) crumbleArt(L.theme, c.x-cam, c, t);
+  for(const c of icicles) icicleArt(L.theme, c.x-cam, c, t);
   if(boss.dead) flag(L.goal - cam, L.arena[2]);
   for(const v of L.vents){ const a = v[0]-cam; if(a>-30 && a<W+30) vent(L.theme, a, v[1], ventPhase(v)); }
   for(const c of cookies) if(c.on) cookie(c.x-cam, c.y + Math.sin(t*4+c.x)*3);
   for(const e of enemies){ const a = e.x-cam; if(!e.gone && a>-50 && a<W+50) enemyArt(e, a, t, L.theme); }
   if(boss.y < H+120) bossArt(boss, boss.x-cam, t);
-  for(const s of shots) shotArt(s, s.x-cam, L.theme);
+  for(const s of shots) shotArt(s, s.x-cam);
   peter(p, cam, t, belt());
   for(const q of pops) text(q.s, q.x-cam, q.y, 15, q.col);
   g.restore();
   if(L.theme==='tokyo') petals(cam, t);
+  particles(L.theme, cam, t);
 }
 function hud(){
   text(`❤ ${lives}   🥠 ${got}/${cookies.length}`, 14, 26, 17, '#fff', 'left');
@@ -330,7 +392,7 @@ function resultScreen(){
     text(`${i+1}.  ${s.p}`, b+20, 102+i*24, 16, col, 'left'); text(s.d, b+150, 102+i*24, 12, col, 'right');
   });
   if(result.rank===0) text('NEUER REKORD!', b+75, 188, 17, '#ff8c2a');
-  if(result.newBelt) text(`Neuer Gürtel: ${BELTS[result.newBelt][0]}!`, b+75, 214, 14, BELTS[result.newBelt][1]);
+  if(result.newBelt) text(`Neuer Gürtel: ${BELTS[result.newBelt][0]}!`, b+75, 214, 14, beltText(result.newBelt));
   if(t-since < .8) return;
   const last = li===LEVELS.length-1;
   button('Menü', W/2-225, 288, 135, 44, ()=>setState('menu'));

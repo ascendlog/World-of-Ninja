@@ -28,6 +28,7 @@ function skyline(cam, f, base, col, step, light){
   }
 }
 function background(theme, cam, t){
+  if(NEW.includes(theme)) return background2(theme, cam, t);
   if(theme==='ny'){
     gradient('#1b1f3b','#7a4a78','#f08a5d');
     dot(W*.8,62,24,'#fff4c2');
@@ -69,7 +70,8 @@ function platforms(L, cam, t){
   L.roofs.forEach(([rx,rw,ry],i)=>{
     const a = rx - cam; if(a>W+20 || a+rw<-20) return;
     const bottom = H+LIFT;
-    if(L.theme==='egypt'){
+    if(NEW.includes(L.theme)) roofArt(L.theme, a, ry, rw, bottom, i);
+    else if(L.theme==='egypt'){
       R(a,ry,rw,bottom-ry, i%2 ? '#c8934f' : '#b98445');
       for(let wy = ry+9, row=0; wy < bottom; wy += 24, row++){
         R(a,wy+23,rw,2,'#8a5f2f');
@@ -91,19 +93,25 @@ function platforms(L, cam, t){
         for(let wx = a+14; wx < a+rw-26; wx += 40){ R(wx,wy,18,22,'#2b2440'); R(wx+2,wy+2,14,9,(wx-a+wy+i)%3<1?'#ffd97a':'#4a5a8a'); }
     }
   });
-  const stripe = L.theme==='egypt' ? '#2b6cb0' : L.theme==='tokyo' ? '#e0529c' : '#d7263d';
+  const stripe = L.theme==='jungle' ? '#2fae4f' : L.theme==='ice' ? '#4aa8ee' : L.theme==='volcano' ? '#ff6a1a' : L.theme==='egypt' ? '#2b6cb0' : L.theme==='tokyo' ? '#e0529c' : '#d7263d';
   for(const [ax,aw,ay] of L.awnings)
     for(let k = 0; k < aw; k += 12) R(ax-cam+k, ay, 12, 12, k%24 ? '#fff' : stripe);
   for(const m of L.movers){
     const a = m.x - cam; if(a>W || a+m.w<0) continue;
-    if(L.theme==='ny'){ R(a+6,-20,2,m.y+20,'#ddd8'); R(a+m.w-8,-20,2,m.y+20,'#ddd8'); R(a,m.y,m.w,12,'#e0a526'); R(a,m.y+8,m.w,4,'#333'); }
+    if(NEW.includes(L.theme)) moverArt(L.theme, a, m);
+    else if(L.theme==='ny'){ R(a+6,-20,2,m.y+20,'#ddd8'); R(a+m.w-8,-20,2,m.y+20,'#ddd8'); R(a,m.y,m.w,12,'#e0a526'); R(a,m.y+8,m.w,4,'#333'); }
     else if(L.theme==='tokyo'){ for(let k=0;k<5;k++) dot(a+13+k*17, m.y+11, 13, '#e8e0ff'); R(a,m.y,m.w,10,'#e8e0ff'); }
     else { R(a,m.y,m.w,16,'#d9b36c'); R(a,m.y+12,m.w,4,'#8a5f2f'); R(a+28,m.y+4,14,4,'#8a5f2f'); }
   }
 }
 function vent(theme, a, ground, phase){
   const on = phase < 1.1, warn = phase > 2.45;
-  if(theme==='ny'){
+  if(theme==='jungle' || theme==='ice'){
+    const c = theme==='jungle' ? '#9be03a' : '#d8f4ff';
+    g.fillStyle = theme==='jungle' ? '#2c6b2f' : '#7fb8d8'; g.beginPath(); g.arc(a,ground,13,Math.PI,0); g.fill();
+    if(on) for(let k=0;k<9;k++) dot(a+Math.sin(k*1.9+phase*14)*5, ground-14-k*10, 8, c+'bb');
+    if(warn) dot(a,ground-18-((phase*40)%10),4,c);
+  } else if(theme==='ny'){
     R(a-7,ground-20,14,20,'#d7263d'); R(a-10,ground-14,20,6,'#a81d2f'); dot(a,ground-20,7,'#d7263d');
     if(on){ R(a-6,ground-100,12,74,'#6fd0ffcc'); for(let k=0;k<7;k++) dot(a+Math.sin(k*2+phase*20)*10, ground-100+k*4, 5,'#bfe9ff'); }
     if(warn) dot(a,ground-32-((phase*40)%10),3,'#6fd0ff');
@@ -174,7 +182,7 @@ function enemyArt(e, a, t, theme){
     R(6,-5,14,6,'#d8cfae');
     for(let k=-19;k<20;k+=6) R(-10,k,20,1,'#9c9272');
     R(-1,-18,11,5,'#222'); R(1,-17,3,3,'#8f3'); R(6,-17,3,3,'#8f3');
-  }
+  } else enemyArt2(e, t);
   g.restore();
 }
 function bossArt(b, a, t){
@@ -197,21 +205,27 @@ function bossArt(b, a, t){
     R(-20,8,40,11,'#300'); for(let k=-18;k<16;k+=10) poly('#fff',k,8, k+4,15, k+8,8);
     for(const d of [-1,1]) poly('#222', d*4,4, d*44,6+flap/3, d*30,-1);
     poly('#ffb02e', -12,34, 12,34, Math.sin(t*9)*8,56);
-  } else {
+  } else if(b.type==='pharaoh'){
     poly('#e0a526', -40,30, -30,-26, -16,-36, 16,-36, 30,-26, 40,30, 22,30, 20,6, -20,6, -22,30);
     for(let k=-24;k<30;k+=10){ poly('#2b55a8', -20,-4, -37+(k+24)*.15,k+4, -36+(k+24)*.15,k-1); poly('#2b55a8', 20,-4, 37-(k+24)*.15,k+4, 36-(k+24)*.15,k-1); }
     R(-20,-28,40,52,'#f2c14e'); R(-6,24,12,14,'#2b55a8'); R(-20,-32,40,6,'#2b55a8'); R(-3,-42,6,12,'#d7263d');
     R(-16,-14,13,7,'#fff'); R(3,-14,13,7,'#fff'); R(-11,-13,5,5,'#d00'); R(6,-13,5,5,'#d00');
     R(-18,-19,16,3,'#111'); R(2,-19,16,3,'#111'); R(-10,9,20,5,'#5a2a0a');
-  }
+  } else bossArt2(b, t);
   g.restore();
 }
-function shotArt(s, a, theme){
-  if(theme==='ny'){ R(a-8,s.y-8,16,16,'#f5efe0'); text(s.letter,a,s.y+5,13,'#6b1f2a'); }
-  else if(theme==='tokyo'){ dot(a,s.y,9,'#ff8c2a'); dot(a,s.y,5,'#ffe066'); }
+function shotArt(s, a){
+  const k = s.kind;
+  if(k==='dictionary'){ R(a-8,s.y-8,16,16,'#f5efe0'); text(s.letter,a,s.y+5,13,'#6b1f2a'); }
+  else if(k==='lanternking' || k==='dragon'){ dot(a,s.y,9,'#ff8c2a'); dot(a,s.y,5,'#ffe066'); }
+  else if(k==='plant'){ dot(a,s.y,9,'#7fd12a'); dot(a,s.y,4,'#3a6b10'); }
+  else if(k==='yeti' || k==='snowman'){ dot(a,s.y,9,'#fff'); dot(a+2,s.y+2,4,'#bfe3ff'); }
+  else if(k==='monkey'){ dot(a,s.y,9,'#6b4320'); dot(a-2,s.y-2,2,'#2d1a0a'); dot(a+3,s.y,2,'#2d1a0a'); }
   else { dot(a,s.y,9,'#8a5f2f'); dot(a-2,s.y-2,4,'#c99a5b'); }
 }
-const BELTS = [['Weiß','#c4c4c4'],['Gelb','#ffd23f'],['Orange','#ff8c2a'],['Grün','#2fbf62']];
+// [Name, Farbe am Anzug, Farbe als Schrift]
+const BELTS = [['Weiß','#c4c4c4'],['Gelb','#ffd23f'],['Orange','#ff8c2a'],['Grün','#2fbf62'],['Blau','#2f7dff'],['Braun','#8a5224','#c98a52'],['Schwarz','#111','#c9c9d9']];
+const beltText = i => BELTS[i][2] || BELTS[i][1];
 function peter(p, cam, t, belt){
   if(p.inv>0 && Math.floor(t*12)%2) return;
   g.save(); g.translate(Math.round(p.x - cam + p.w/2), Math.round(p.y)); g.scale(p.face,1);

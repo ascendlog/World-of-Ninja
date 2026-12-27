@@ -4,9 +4,11 @@
    c: [[x, Anzahl, Höhe]] Kekse      e: [[Typ, x, Höhe, Laufbereich]] Gegner
    v: [x] Fontäne/Falle              aw: Trampolin in der Lücke davor
    m: fahrende Plattform in der Lücke davor      arc: Kekse über der Lücke
+   k: Anzahl bröckelnder Steine in der Lücke   j: springendes Biest in der Lücke
+   ic: [x] Eiszapfen oder Felsbrocken von oben
    Das letzte Dach ist die Boss-Arena. */
 function build(def){
-  const L = {...def, roofs:[], awnings:[], movers:[], cookies:[], enemies:[], vents:[]};
+  const L = {...def, roofs:[], awnings:[], movers:[], cookies:[], enemies:[], vents:[], crumbles:[], icicles:[]};
   let cx = 0, prevTop = 290;
   def.parts.forEach(([gap,w,top,o={}], i)=>{
     const x0 = cx + gap;
@@ -14,6 +16,9 @@ function build(def){
     if(o.m) L.movers.push({min:cx+12, max:x0-106, y:Math.max(top,prevTop), w:94, ph:i});
     if(o.arc) for(let k=1;k<=3;k++) L.cookies.push([cx+gap*k/4, Math.min(top,prevTop) - (k===2?95:72)]);
     L.roofs.push([x0,w,top]);
+    for(let k=1;k<=(o.k||0);k++){ const s = (gap - o.k*56)/(o.k+1); L.crumbles.push({x:cx+s*k+56*(k-1), y:Math.round(prevTop+(top-prevTop)*k/(o.k+1)), w:56}); }
+    if(o.j) L.enemies.push({type:def.theme==='volcano'?'ember':'fish', x:cx+gap/2, h:0, ground:top, range:0});
+    for(const dx of o.ic||[]) L.icicles.push(x0+dx);
     for(const [dx,n,h] of o.c||[]) for(let k=0;k<n;k++) L.cookies.push([x0+dx+k*40, top-h]);
     for(const [type,dx,h=0,range=0] of o.e||[]) L.enemies.push({type, x:x0+dx, h, ground:top, range});
     for(const dx of o.v||[]) L.vents.push([x0+dx, top]);
@@ -74,6 +79,54 @@ build({ name:'Ägypten', theme:'egypt', par:170, boss:{name:'Der Maskenpharao', 
   [240,260,270,{m:true, e:[['lantern',130,90]]}],
   [230,300,260,{m:true, c:[[90,4,50]]}],
   [80,620,290,{e:[['scarab',200,0,90],['mummy',410,0,100],['book',330,95]], v:[520], c:[[120,4,50]]}],
+  [80,780,290],
+]}),
+build({ name:'Dschungel', theme:'jungle', par:180, boss:{name:'Die Beißblume', type:'plant', hp:6, shot:180}, parts:[
+  [0,500,290,{c:[[180,3,50]]}],
+  [80,480,285,{c:[[110,2,50]], e:[['snake',300,0,140]]}],
+  [220,300,270,{k:2, c:[[90,3,50]]}],
+  [110,420,280,{j:1, arc:true, c:[[90,2,50]], e:[['monkey',340]]}],
+  [150,260,265,{aw:true, c:[[90,3,55]]}],
+  [250,380,250,{m:true, e:[['bat',220,85]], c:[[130,3,50]]}],
+  [110,520,290,{j:1, e:[['snake',220,0,100],['snake',440,0,90]], v:[330], c:[[100,3,50]]}],
+  [90,220,235,{c:[[60,2,55]]}],
+  [260,360,260,{k:3, c:[[110,3,50]]}],
+  [90,560,285,{e:[['snake',230,0,130],['monkey',450]], c:[[100,4,50]]}],
+  [110,300,270,{j:1, arc:true}],
+  [80,480,290,{e:[['bat',180,80],['monkey',400]], c:[[90,3,50]]}],
+  [220,300,260,{m:true, c:[[90,3,50]]}],
+  [80,780,290],
+]}),
+build({ name:'Eiswelt', theme:'ice', slippery:true, par:185, boss:{name:'Der Yeti', type:'yeti', hp:6, shot:170}, parts:[
+  [0,520,290,{c:[[200,3,50]]}],
+  [80,520,285,{e:[['penguin',330,0,180]], c:[[110,2,50]]}],
+  [90,340,260,{ic:[180], arc:true}],
+  [80,560,285,{ic:[250], c:[[110,3,50]], e:[['snowman',450]]}],
+  [220,340,270,{m:true, c:[[110,3,50]]}],
+  [80,520,290,{e:[['penguin',260,0,150],['bat',420,85]], ic:[340], c:[[120,3,50]]}],
+  [220,320,265,{k:2, c:[[90,3,50]]}],
+  [150,320,260,{aw:true, c:[[120,2,55]]}],
+  [80,620,285,{e:[['penguin',260,0,140],['snowman',500]], c:[[120,3,50]]}],
+  [110,360,270,{j:1, e:[['bat',220,80]], c:[[100,3,50]]}],
+  [240,320,260,{m:true}],
+  [80,600,290,{ic:[190,330,470], c:[[140,6,50]]}],
+  [90,420,270,{e:[['snowman',330]], c:[[100,3,50]]}],
+  [80,780,290],
+]}),
+build({ name:'Vulkan', theme:'volcano', par:200, boss:{name:'Der Lavadrache', type:'dragon', hp:8, shot:175}, parts:[
+  [0,480,290,{c:[[180,3,50]]}],
+  [90,420,280,{e:[['golem',290,0,110]], c:[[90,2,50]]}],
+  [110,300,270,{j:1, arc:true, v:[190]}],
+  [230,280,260,{k:2, c:[[70,3,50]]}],
+  [80,520,285,{e:[['bat',170,80],['golem',350,0,120],['bat',460,65]], c:[[100,3,50]]}],
+  [240,300,260,{m:true, e:[['bat',160,90]]}],
+  [110,260,245,{j:1, c:[[80,3,55]]}],
+  [270,360,270,{k:3, c:[[100,4,50]]}],
+  [80,600,290,{e:[['golem',260,0,130]], ic:[390,520], v:[450], c:[[110,3,50]]}],
+  [150,300,270,{aw:true, c:[[90,3,55]]}],
+  [250,260,255,{m:true}],
+  [260,300,270,{k:3, c:[[100,3,50]]}],
+  [80,560,290,{e:[['golem',230,0,110],['bat',330,90],['golem',440,0,90]], v:[520], c:[[120,4,50]]}],
   [80,780,290],
 ]}),
 ];
