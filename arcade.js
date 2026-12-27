@@ -106,25 +106,27 @@ function titleScreen(){
 function selectScreen(){
   space();
   pix('WÄHLE DEINE STAGE', W/2+2, 24, 3, '#8a1fa8'); pix('WÄHLE DEINE STAGE', W/2, 22, 3, '#3ff3ff');
-  const cw = 140, x0 = W/2 - cw*1.5 - 14, next = Math.min(save.done, LEVELS.length-1);
+  const cw = 150, x0 = W/2 - cw*1.5 - 8, next = Math.min(save.done, LEVELS.length-1);
+  const colors = ['#ff2fd0','#3ff3ff','#ffe23b','#4dff88','#8fc8ff','#ff6a2a','#ffb02e','#ff7ab8','#c9c9ff'];
   LEVELS.forEach((lv,i)=>{
-    const a = x0 + (i%3)*(cw+14), y = 52 + Math.floor(i/3)*110, m = a+cw/2, open = i<=save.done;
-    const col = open ? ['#ff2fd0','#3ff3ff','#ffe23b','#4dff88','#8fc8ff','#ff6a2a'][i] : '#555';
-    R(a,y,cw,100, i===next && blink(3) ? '#fff' : col); R(a+4,y+4,cw-8,92,'#0b0524');
-    for(const [cx,cy] of [[a,y],[a+cw-4,y],[a,y+96],[a+cw-4,y+96]]) R(cx,cy,4,4,'#05010f');
-    pix(`STAGE ${i+1}`, m, y+8, 1.5, col);
-    pix(lv.name, m, y+25, 2, '#fff');
-    if(!open){ pix('?', m, y+46, 4, '#555'); pix('GESPERRT', m, y+82, 1.5, '#888'); return; }
-    g.save(); g.translate(m, y+60); g.scale(.4,.4);
+    const a = x0 + (i%3)*(cw+8), y = 50 + Math.floor(i/3)*74, tx = a+52, open = i<=save.done;
+    const col = open ? colors[i] : '#555';
+    R(a,y,cw,68, i===next && blink(3) ? '#fff' : col); R(a+3,y+3,cw-6,62,'#0b0524');
+    for(const [cx,cy] of [[a,y],[a+cw-3,y],[a,y+65],[a+cw-3,y+65]]) R(cx,cy,3,3,'#05010f');
+    pix(`STAGE ${i+1}`, tx, y+9, 1.5, col, 'left');
+    pix(lv.name, tx, y+28, 1.5, '#fff', 'left');
+    if(!open){ pix('?', a+27, y+20, 4, '#555'); pix('GESPERRT', tx, y+48, 1.5, '#888', 'left'); return; }
+    g.save(); g.translate(a+27, y+35); g.scale(.3,.3);
     bossArt({type:lv.boss.type, y:0, inv:0, warn:false, icon:true}, 0, t); g.restore();
-    pix(best(i)===undefined ? '------' : six(best(i)), m, y+84, 1.5, '#ffe23b');
-    spots.push({x:a, y, w:cw, h:100, fn:()=>start(i)});
+    pix(best(i)===undefined ? '------' : six(best(i)), tx, y+48, 1.5, '#ffe23b', 'left');
+    spots.push({x:a, y, w:cw, h:68, fn:()=>start(i)});
   });
-  pix(`GÜRTEL: ${BELTS[belt()][0]}`, W/2, 276, 2, beltText(belt()));
-  pix(['STAGE 1 SCHAFFEN: GELBGURT + SPRUNGKICK', 'SPRUNGKICK: IN DER LUFT TRITT',
+  pix(`GÜRTEL: ${BELTS[belt()][0]}` + (dan() ? ` ${dan()}. DAN` : ''), W/2, 276, 2, beltText(belt()));
+  const hint = belt()<6 ? ['STAGE 1 SCHAFFEN: GELBGURT + SPRUNGKICK', 'SPRUNGKICK: IN DER LUFT TRITT',
        'DOPPELSPRUNG: ZWEIMAL ▲', 'STAGE 4 SCHAFFEN: BLAUGURT + 6 LEBEN',
-       'STAGE 5 SCHAFFEN: BRAUNGURT + LANGER TRITT', 'STAGE 6 SCHAFFEN: SCHWARZGURT + KEKS-MAGNET',
-       'ALLE STAGES GESCHAFFT! JAG DEN REKORD!'][belt()], W/2, 300, 1.5, '#ddd');
+       'STAGE 5 SCHAFFEN: BRAUNGURT + LANGER TRITT', 'STAGE 6 SCHAFFEN: SCHWARZGURT + KEKS-MAGNET'][belt()]
+    : save.done<LEVELS.length ? `STAGE ${save.done+1} SCHAFFEN: ${dan()+1}. DAN` : 'ALLE STAGES GESCHAFFT! JAG DEN REKORD!';
+  pix(hint, W/2, 300, 1.5, '#ddd');
   pix('◀ ZURÜCK', W/2, 328, 2, '#ff3b3b');
   spots.push({x:W/2-70, y:318, w:140, h:36, fn:()=>setState('title')});
   crt(); soundSwitch();

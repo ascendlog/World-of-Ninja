@@ -106,6 +106,7 @@ function platforms(L, cam, t){
 }
 function vent(theme, a, ground, phase){
   const on = phase < 1.1, warn = phase > 2.45;
+  if(THEMES3.includes(theme)) return vent3(theme, a, ground, phase, on, warn);
   if(theme==='jungle' || theme==='ice'){
     const c = theme==='jungle' ? '#9be03a' : '#d8f4ff';
     g.fillStyle = theme==='jungle' ? '#2c6b2f' : '#7fb8d8'; g.beginPath(); g.arc(a,ground,13,Math.PI,0); g.fill();
@@ -150,10 +151,10 @@ function enemyArt(e, a, t, theme){
   if(e.type==='book'){ book(0,0,t+e.ph,['#c0392b','#2e86c1','#27864a'][e.n%3],e.dead); }
   else if(e.type==='pigeon'){
     g.scale(d,1);
-    const body = theme==='egypt' ? '#8a5a3a' : '#a9b0bd', flap = Math.sin(t*16)*10;
+    const body = theme==='egypt' ? '#8a5a3a' : theme==='spain' ? '#f6f6f6' : '#a9b0bd', flap = Math.sin(t*16)*10;
     g.fillStyle = body; g.beginPath(); g.ellipse(0,2,13,8,0,0,7); g.fill();
     poly(body, -11,0, -22,-4, -20,6);
-    dot(11,-6,6, theme==='egypt' ? '#e8d2b0' : '#8d96a8');
+    dot(11,-6,6, theme==='egypt' ? '#e8d2b0' : theme==='spain' ? '#fff' : '#8d96a8');
     R(12,-8,3,3,'#c00'); poly('#f5a623', 16,-6, 23,-3, 16,-2);
     poly('#e6e9ef', -6,0, 6,0, -4,-8-flap);
     if(e.flee && e.loot) cookie(20,3);
@@ -217,6 +218,8 @@ function bossArt(b, a, t){
 function shotArt(s, a){
   const k = s.kind;
   if(k==='dictionary'){ R(a-8,s.y-8,16,16,'#f5efe0'); text(s.letter,a,s.y+5,13,'#6b1f2a'); }
+  else if(k==='vendor'){ dot(a,s.y,9,'#e8321f'); R(a-4,s.y-11,8,4,'#3f9b35'); dot(a-3,s.y-3,2,'#ff9a8a'); }
+  else if(k==='saucer' || k==='emperor'){ dot(a,s.y,9,'#4dff88aa'); dot(a,s.y,5,'#eafff0'); }
   else if(k==='lanternking' || k==='dragon'){ dot(a,s.y,9,'#ff8c2a'); dot(a,s.y,5,'#ffe066'); }
   else if(k==='plant'){ dot(a,s.y,9,'#7fd12a'); dot(a,s.y,4,'#3a6b10'); }
   else if(k==='yeti' || k==='snowman'){ dot(a,s.y,9,'#fff'); dot(a+2,s.y+2,4,'#bfe3ff'); }
@@ -236,6 +239,7 @@ function peter(p, cam, t, belt){
   else { R(-9+run/2,30,8,14,'#fff'); R(1-run/2,30,8,14,'#e8e8e8'); }
   const bc = BELTS[belt][1];
   R(-11,15,22,18,'#fff'); R(-3,15,6,8,'#f1c08f'); R(-11,26,22,5,bc); R(-4,30,3,8,bc); R(2,30,3,7,bc);
+  for(let k=0;k<dan();k++) R(2,31+k*2,3,1,'#ffd23f');   // Dan-Streifen
   R(8,18,p.kick>0?6:9,6,'#f1c08f');
   R(-9,0,18,15,'#f1c08f'); R(-10,-2,20,6,'#3b2314'); R(-10,4,20,4,'#d7263d'); R(-18,5+run/3,9,3,'#d7263d');
   R(3,9,3,3,'#111');

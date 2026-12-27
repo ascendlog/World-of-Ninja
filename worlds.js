@@ -1,7 +1,8 @@
 'use strict';
 /* Grafik für Dschungel, Eiswelt und Vulkan. */
-const NEW = ['jungle','ice','volcano'];
+const NEW = ['jungle','ice','volcano','spain','paris','moon'];
 function background2(theme, cam, t){
+  if(THEMES3.includes(theme)) return background3(theme, cam, t);
   const tile = (f, step, draw) => { for(let i = Math.floor(cam*f/step)-1; i*step - cam*f < W+step; i++) draw(i*step - cam*f, i); };
   if(theme==='jungle'){
     gradient('#0d3b33','#2f8a5c','#cfe88f');
@@ -32,12 +33,13 @@ function background2(theme, cam, t){
   }
 }
 function liquid(theme, cam, t){
-  if(!NEW.includes(theme)) return;
+  if(!['jungle','ice','volcano'].includes(theme)) return;
   const col = {jungle:['#1f7f8a','#6fd0c8'], ice:['#1c5f9e','#9fd8ff'], volcano:['#d63a0a','#ffc02e']}[theme];
   R(0,372,W,H+LIFT-372,col[0]);
   for(let a=-((cam+t*20)%40); a<W+40; a+=40) R(a, 372+Math.sin(t*4+a/30)*2, 22, 4, col[1]);
 }
 function roofArt(theme, a, ry, rw, bottom, i){
+  if(THEMES3.includes(theme)) return roofArt3(theme, a, ry, rw, bottom, i);
   if(theme==='jungle'){
     R(a,ry,rw,bottom-ry, i%2 ? '#6b4426' : '#5c3a22');
     for(let k=0;k<rw/34;k++) dot(a+14+k*33+rnd(i+k)*12, ry+32+rnd(k+i*3)*60, 4+rnd(k)*4, '#8a6238');
@@ -59,6 +61,7 @@ function roofArt(theme, a, ry, rw, bottom, i){
   }
 }
 function moverArt(theme, a, m){
+  if(THEMES3.includes(theme)) return moverArt3(theme, a, m);
   if(theme==='jungle'){ R(a,m.y,m.w,14,'#8a5a2c'); R(a,m.y,m.w,4,'#4fae3c'); dot(a+7,m.y+8,6,'#c99a5b'); dot(a+m.w-7,m.y+8,6,'#c99a5b'); }
   else if(theme==='ice'){ R(a,m.y,m.w,7,'#fff'); poly('#9fd8ff', a,m.y+7, a+m.w,m.y+7, a+m.w-12,m.y+22, a+14,m.y+19); }
   else { R(a,m.y,m.w,12,'#5a3b44'); poly('#2b1c22', a,m.y+12, a+m.w,m.y+12, a+m.w-18,m.y+26, a+22,m.y+24); R(a+10,m.y+12,m.w-20,3,'#ff6a1a'); }
@@ -66,19 +69,21 @@ function moverArt(theme, a, m){
 function crumbleArt(theme, a, c, t){
   if(a>W+20 || a+c.w<-20) return;
   const s = c.state==='shake' ? Math.sin(t*70)*2.5 : 0;
-  const col = {jungle:['#b07a3c','#6b4426'], ice:['#d8f4ff','#8fc8ea'], volcano:['#7a5560','#3d272e']}[theme] || ['#bbb','#777'];
+  const col = {jungle:['#b07a3c','#6b4426'], ice:['#d8f4ff','#8fc8ea'], volcano:['#7a5560','#3d272e'], spain:['#d2693a','#8f3f22'], paris:['#b5603f','#7a3f2c'], moon:['#9a9ab0','#5d5d74']}[theme] || ['#bbb','#777'];
   R(a+s,c.y,c.w,8,col[0]); poly(col[1], a+s,c.y+8, a+s+c.w,c.y+8, a+s+c.w-14,c.y+20, a+s+16,c.y+17);
   R(a+s+c.w*.35,c.y,2,9,col[1]); R(a+s+c.w*.65,c.y+2,2,9,col[1]);
 }
 function icicleArt(theme, a, c, t){
   if(a>W+40 || a<-40) return;
   const s = c.state==='shake' ? Math.sin(t*70)*2.5 : 0;
+  if(theme==='moon') return meteorArt(a+s, c, t);
   R(a-22,40,44,20, theme==='volcano' ? '#3d272e' : '#cfeeff');
   if(c.y>H+LIFT) return;
   if(theme==='volcano'){ poly('#6a4a52', a+s-9,c.y+4, a+s,c.y, a+s+10,c.y+8, a+s+8,c.y+28, a+s-2,c.y+33, a+s-10,c.y+22); R(a+s-3,c.y+12,3,12,'#ff6a1a'); }
   else { poly('#e8f9ff', a+s-8,c.y, a+s+8,c.y, a+s,c.y+34); poly('#8fd0f5', a+s,c.y, a+s+8,c.y, a+s,c.y+34); }
 }
 function particles(theme, cam, t){
+  if(THEMES3.includes(theme)) return particles3(theme, cam, t);
   if(!NEW.includes(theme)) return;
   for(let i=0;i<26;i++){
     const a = ((rnd(i)*900 - cam*.7 - t*14) % (W+40) + W+40) % (W+40) - 20;
@@ -89,6 +94,7 @@ function particles(theme, cam, t){
   }
 }
 function enemyArt2(e, t){
+  if(['bull','vendor','castanet','baguette','cat','alien','saucer'].includes(e.type)) return enemyArt3(e, t);
   const d = e.dir || 1;
   if(e.type==='fish' || e.type==='ember'){
     if(e.hidden){ if(e.warn) for(let k=0;k<3;k++) dot((k-1)*9, H+LIFT-34-e.y-((t*30+k*7)%14), 3, e.type==='ember'?'#ffc02e':'#c8f4ff'); return; }
@@ -127,6 +133,7 @@ function enemyArt2(e, t){
   }
 }
 function bossArt2(b, t){
+  if(['toro','gargoyle','emperor'].includes(b.type)) return bossArt3(b, t);
   const flap = Math.sin(t*9)*12;
   if(b.type==='plant'){
     if(!b.icon){ g.strokeStyle='#2f7a2a'; g.lineWidth=9; g.beginPath(); g.moveTo(0,-b.y-20); g.quadraticCurveTo(26*Math.sin(t*1.7), -b.y/2, 0,-22); g.stroke(); }

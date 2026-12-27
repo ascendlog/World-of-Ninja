@@ -10,6 +10,8 @@ const Snd = (()=>{
   const jgD='D2 . D3 D2 . A2 C3 .', jgF='F2 . F3 F2 . C3 D3 .', jgG='G2 . G3 G2 . D3 F3 .';
   const icE='E2 . . B2 E3 . B2 .', icA='A2 . . E3 A3 . E3 .', icF='F#2 . . C#3 F#3 . C#3 .', icB='B2 . . F#3 B3 . F#3 .';
   const voC='C2 C2 C3 C2 C2 C3 C2 A#2', voE='D#2 D#2 D#3 D#2 D#2 D#3 D#2 D2', voG='G2 G2 G3 G2 G2 G3 F2 G2', voF='F2 F2 F3 F2 F2 F3 F2 D#2';
+  const spA='A2 . E3 A2 . E3 A2 E3', spG='G2 . D3 G2 . D3 G2 D3', spF='F2 . C3 F2 . C3 F2 C3', spE='E2 . B2 E2 . B2 E2 B2';
+  const moE='E2 - - - E3 - - -', moC='C2 - - - C3 - - -', moA='A2 - - - A3 - - -', moB='B2 - - - B3 - - -';
   const SONGS = {
     menu:{bpm:132, drums:'k h s h k h s h',
       lead:`E5 G5 C6 - G5 . E5 G5 | D5 G5 B5 - G5 . D5 G5 | C5 E5 A5 - B5 A5 G5 E5 | F5 - A5 - C6 B5 A5 G5 |
@@ -42,6 +44,18 @@ const Snd = (()=>{
       lead:`C5 C5 D#5 C5 G5 - F#5 G5 | C5 C5 D#5 C5 G#5 - G5 F5 | D#5 D#5 G5 D#5 A#5 - G#5 G5 | F5 - G5 - B5 - D6 - |
             C6 - G5 D#5 C6 - G5 D#5 | G#5 - F5 C5 G#5 - F5 C5 | G5 G#5 G5 F5 D#5 D5 D#5 F5 | G5 - - - B4 D5 G5 -`,
       bass:[voC,voC,voE,voG,voC,voF,voE,voG].join(' | ')},
+    spain:{bpm:138, drums:'k h h k h k s h',
+      lead:`A4 C5 E5 A5 - G5 A5 E5 | G4 B4 D5 G5 - F5 G5 D5 | F4 A4 C5 F5 - E5 F5 C5 | E5 F5 G#5 B5 G#5 F5 E5 - |
+            A5 . A5 B5 C6 - B5 A5 | G5 . G5 A5 B5 - A5 G5 | F5 . F5 G5 A5 G5 F5 E5 | E5 F5 E5 D5 E5 - . .`,
+      bass:[spA,spG,spF,spE,spA,spG,spF,spE].join(' | ')},
+    paris:{bpm:152, drums:'k . h . h .',   // Walzer
+      lead:`E5 - G5 - C6 - | B5 - - A5 G5 - | A5 - C6 - F6 - | E6 - - - D6 - |
+            D5 - F5 - B5 - | A5 - - G5 F5 - | E5 G5 C6 E6 D6 C6 | C6 - - - . .`,
+      bass:`C3 . G3 . G3 . | C3 . E3 . E3 . | F2 . C3 . C3 . | C3 . G3 . G3 . | G2 . D3 . D3 . | G2 . F3 . F3 . | C3 . G3 . G3 . | C3 . G3 . C3 .`},
+    moon:{bpm:120, drums:'k . . h s . . h',
+      lead:`E5 B5 G5 B5 E6 B5 G5 B5 | C5 G5 E5 G5 C6 G5 E5 G5 | A4 E5 C5 E5 A5 E5 C5 E5 | B4 F#5 D#5 F#5 B5 - - . |
+            E6 - - D6 B5 - G5 - | C6 - - B5 G5 - E5 - | A5 - C6 - E6 - D6 C6 | B5 - - - D#6 - F#6 -`,
+      bass:[moE,moC,moA,moB,moE,moC,moA,moB].join(' | ')},
     win:{bpm:150, once:true, drums:'.', lead:'C5 E5 G5 C6 . G5 C6 - - E6 - - - -', bass:'C3 - . . G2 . C3 - - - - - - -'},
     over:{bpm:100, once:true, drums:'.', lead:'E5 - D#5 - D5 - C#5 - - - - -', bass:'A2 - - - G#2 - G2 - - - - -'}
   };

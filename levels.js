@@ -5,7 +5,7 @@
    v: [x] Fontäne/Falle              aw: Trampolin in der Lücke davor
    m: fahrende Plattform in der Lücke davor      arc: Kekse über der Lücke
    k: Anzahl bröckelnder Steine in der Lücke   j: springendes Biest in der Lücke
-   ic: [x] Eiszapfen oder Felsbrocken von oben
+   ic: [x] Eiszapfen, Felsbrocken oder Meteore von oben   lf: Ballon-Aufzug in der Lücke davor
    Das letzte Dach ist die Boss-Arena. */
 function build(def){
   const L = {...def, roofs:[], awnings:[], movers:[], cookies:[], enemies:[], vents:[], crumbles:[], icicles:[]};
@@ -14,6 +14,7 @@ function build(def){
     const x0 = cx + gap;
     if(o.aw) L.awnings.push([cx + 24, gap - 24, 320]);
     if(o.m) L.movers.push({min:cx+12, max:x0-106, y:Math.max(top,prevTop), w:94, ph:i});
+    if(o.lf) L.movers.push({lift:true, x:cx+gap/2-45, w:90, lo:Math.max(top,prevTop)+20, hi:Math.min(top,prevTop)-20, y:Math.max(top,prevTop)+20, ph:i});
     if(o.arc) for(let k=1;k<=3;k++) L.cookies.push([cx+gap*k/4, Math.min(top,prevTop) - (k===2?95:72)]);
     L.roofs.push([x0,w,top]);
     for(let k=1;k<=(o.k||0);k++){ const s = (gap - o.k*56)/(o.k+1); L.crumbles.push({x:cx+s*k+56*(k-1), y:Math.round(prevTop+(top-prevTop)*k/(o.k+1)), w:56}); }
@@ -128,5 +129,53 @@ build({ name:'Vulkan', theme:'volcano', par:200, boss:{name:'Der Lavadrache', ty
   [260,300,270,{k:3, c:[[100,3,50]]}],
   [80,560,290,{e:[['golem',230,0,110],['bat',330,90],['golem',440,0,90]], v:[520], c:[[120,4,50]]}],
   [80,780,290],
+]}),
+build({ name:'Spanien', theme:'spain', par:195, boss:{name:'El Toro, der Riesenstier', type:'toro', hp:6, shot:0}, parts:[
+  [0,520,290,{c:[[200,3,50]]}],
+  [80,520,285,{c:[[110,2,50]], e:[['castanet',200,80],['bull',410,0,80]]}],
+  [90,280,245,{c:[[80,3,55]], arc:true}],
+  [80,520,280,{c:[[100,4,50]], e:[['vendor',430]], v:[240]}],
+  [150,300,270,{aw:true, c:[[90,3,55]], e:[['pigeon',150,90,90]]}],
+  [230,340,260,{m:true, c:[[110,3,50]]}],
+  [80,620,290,{e:[['castanet',200,75],['bull',480,0,90]], c:[[100,4,50]]}],
+  [220,300,265,{k:2, c:[[90,3,50]]}],
+  [90,560,285,{e:[['pigeon',250,85,100],['castanet',330,70],['vendor',470]], v:[170]}],
+  [90,240,235,{c:[[60,3,55]]}],
+  [80,640,290,{e:[['bull',340,0,80],['bull',560,0,60]], c:[[90,5,50]]}],
+  [260,360,265,{k:3, c:[[110,3,50]]}],
+  [80,420,285,{c:[[100,3,50]], e:[['vendor',340]]}],
+  [80,780,290],
+]}),
+build({ name:'Paris', theme:'paris', par:205, boss:{name:'Der Wasserspeier', type:'gargoyle', hp:7, shot:190}, parts:[
+  [0,520,290,{c:[[200,3,50]]}],
+  [80,500,285,{c:[[100,2,50]], e:[['baguette',200,80],['cat',370,0,140]]}],
+  [230,320,225,{lf:true, c:[[110,3,50]]}],
+  [80,520,270,{c:[[150,3,50]], e:[['cat',300,0,160],['pigeon',420,90,90]], v:[170]}],
+  [90,240,235,{c:[[60,3,55]], arc:true}],
+  [250,360,285,{lf:true, e:[['baguette',180,85]], c:[[120,3,50]]}],
+  [220,300,260,{k:2, c:[[90,3,50]]}],
+  [80,600,285,{e:[['baguette',150,75],['cat',260,0,130],['cat',460,0,130]], c:[[100,4,50]], v:[365]}],
+  [240,280,230,{lf:true, c:[[80,3,50]]}],
+  [150,320,270,{aw:true, c:[[100,3,50]]}],
+  [220,340,260,{m:true, e:[['baguette',170,80]]}],
+  [80,620,290,{e:[['baguette',200,70],['cat',300,0,150],['pigeon',450,80,100]], v:[520], c:[[120,4,50]]}],
+  [250,320,250,{lf:true, c:[[100,3,50]]}],
+  [80,780,290],
+]}),
+build({ name:'Mond', theme:'moon', low:true, par:220, boss:{name:'Der Sternenkaiser', type:'emperor', hp:9, shot:165}, parts:[
+  [0,520,290,{c:[[200,3,60]]}],
+  [130,420,280,{arc:true, c:[[90,2,70]], e:[['alien',280,0,140]]}],
+  [160,300,240,{c:[[80,3,90]]}],
+  [150,480,280,{e:[['saucer',260,110],['alien',360,0,100]], c:[[100,4,60]], ic:[200]}],
+  [170,260,250,{c:[[70,3,80]], arc:true}],
+  [280,360,270,{m:true, e:[['saucer',180,120]], c:[[110,3,60]]}],
+  [140,600,290,{ic:[220,340,460], e:[['alien',430,0,140]], c:[[130,5,60]]}],
+  [260,300,265,{k:2, c:[[90,3,80]]}],
+  [130,520,280,{e:[['alien',230,0,110],['saucer',340,115],['alien',430,0,100]], c:[[90,4,60]]}],
+  [170,240,230,{c:[[60,3,90]]}],
+  [180,420,290,{ic:[180,300], c:[[110,4,50]]}],
+  [300,320,260,{k:3, c:[[100,3,80]]}],
+  [150,500,280,{e:[['saucer',200,110],['alien',340,0,130]], c:[[120,4,60]], v:[450]}],
+  [130,780,290],
 ]}),
 ];
